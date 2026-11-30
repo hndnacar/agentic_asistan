@@ -1,0 +1,362 @@
+[
+  {
+    "id": "Q01",
+    "kategori": "envanter_okuma",
+    "soru": "URN-0001 kodlu ürünün mevcut stok miktarı, deposu ve minimum stok seviyesi nedir?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_sorgula",
+    "beklenen_cevap": "URN-0001 ürününün adı, bulunduğu depo, mevcut stok miktarı, minimum stok eşiği ve son hareket tarihi.",
+    "beklenen_anahtar_bilgiler": ["URN-0001", "stok", "minimum"]
+  },
+  {
+    "id": "Q02",
+    "kategori": "envanter_okuma",
+    "soru": "Envanterde içinde 'Monitör' geçen ürünlerden ilk 5 tanesini listeler misin?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_sorgula",
+    "beklenen_cevap": "Adında 'Monitör' geçen en fazla 5 ürünün kodu, adı, deposu ve stok bilgisi.",
+    "beklenen_anahtar_bilgiler": ["Monitör", "stok"]
+  },
+  {
+    "id": "Q03",
+    "kategori": "envanter_okuma",
+    "soru": "ANK-LOJISTIK deposunda kayıtlı olan ürünlerden 10 örnek gösterebilir misin?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_sorgula",
+    "beklenen_cevap": "ANK-LOJISTIK deposuna ait en fazla 10 ürünün stok listesi.",
+    "beklenen_anahtar_bilgiler": ["ANK-LOJISTIK", "stok"]
+  },
+  {
+    "id": "Q04",
+    "kategori": "envanter_okuma",
+    "soru": "Tüm depolarda kritik stok seviyesine düşen acil siparişlik ürünleri listele.",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "kritik_stok_listele",
+    "beklenen_cevap": "Stok miktarı minimum stok seviyesinde veya altında kalan kritik ürünlerin eksik miktara göre sıralı listesi.",
+    "beklenen_anahtar_bilgiler": ["kritik", "minimum"]
+  },
+  {
+    "id": "Q05",
+    "kategori": "envanter_okuma",
+    "soru": "IST-MERKEZ deposundaki kritik stoklu ürünler hangileri?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "kritik_stok_listele",
+    "beklenen_cevap": "Yalnızca IST-MERKEZ deposunda kritik seviyede bulunan ürünlerin listesi.",
+    "beklenen_anahtar_bilgiler": ["IST-MERKEZ", "kritik"]
+  },
+  {
+    "id": "Q06",
+    "kategori": "envanter_okuma",
+    "soru": "Stoğu tamamen sıfırlanmış, yani tükenen ürünleri görebilir miyim?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "kritik_stok_listele",
+    "beklenen_cevap": "sadece_tukenenler=True filtresiyle stok_miktari == 0 olan ürünlerin listesi.",
+    "beklenen_anahtar_bilgiler": ["0", "stok"]
+  },
+  {
+    "id": "Q07",
+    "kategori": "envanter_okuma",
+    "soru": "Tüm depoların genel stok özetini ve her depodaki kritik ürün sayısını ver.",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "depo_ozeti",
+    "beklenen_cevap": "5 deponun toplam 240 ürün çeşidi, toplam stok miktarı, kritik ve tükenen ürün sayıları.",
+    "beklenen_anahtar_bilgiler": ["240", "depo", "kritik"]
+  },
+  {
+    "id": "Q08",
+    "kategori": "envanter_okuma",
+    "soru": "BRS-URETIM deposunun toplu envanter özeti nedir?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "depo_ozeti",
+    "beklenen_cevap": "BRS-URETIM deposu için toplam ürün çeşidi, toplam stok, kritik ve tükenen ürün özet metrikleri.",
+    "beklenen_anahtar_bilgiler": ["BRS-URETIM", "stok"]
+  },
+  {
+    "id": "Q09",
+    "kategori": "envanter_yazma",
+    "soru": "URN-0001 kodlu ürüne tedarikçi irsaliyesi #IRS-901 ile 12 adet stok girişi ekle.",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_hareketi_ekle",
+    "beklenen_cevap": "Kullanıcı onayı sonrası URN-0001 için 12 adet 'giris' hareketi kaydedilir ve yeni stok bildirilir.",
+    "beklenen_anahtar_bilgiler": ["URN-0001", "12", "giris"]
+  },
+  {
+    "id": "Q10",
+    "kategori": "envanter_yazma",
+    "soru": "URN-0002 ürününden proje teslimatı nedeniyle 3 adet stok çıkışı işle.",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_hareketi_ekle",
+    "beklenen_cevap": "Kullanıcı onayı sonrası URN-0002 için 3 adet 'cikis' hareketi işlenir.",
+    "beklenen_anahtar_bilgiler": ["URN-0002", "3", "cikis"]
+  },
+  {
+    "id": "Q11",
+    "kategori": "envanter_yazma",
+    "soru": "URN-0003 ürününe yıllık sayım düzeltmesi açıklamasıyla 5 adet mal kabul girişi yap.",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_hareketi_ekle",
+    "beklenen_cevap": "Kullanıcı onayı sonrası URN-0003 için 5 adet 'giris' hareketi kaydedilir.",
+    "beklenen_anahtar_bilgiler": ["URN-0003", "5", "giris"]
+  },
+  {
+    "id": "Q12",
+    "kategori": "envanter_yazma",
+    "soru": "URN-0004 için şube sevkiyatı gerekçesiyle 2 adet stok çıkışı kaydeder misin?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_hareketi_ekle",
+    "beklenen_cevap": "Kullanıcı onayı sonrası URN-0004 için 2 adet 'cikis' hareketi işlenir.",
+    "beklenen_anahtar_bilgiler": ["URN-0004", "2", "cikis"]
+  },
+  {
+    "id": "Q13",
+    "kategori": "envanter_yazma",
+    "soru": "URN-0005 kodlu ürüne acil tedarik siparişi kapsamında 20 adet stok girişi kaydet.",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_hareketi_ekle",
+    "beklenen_cevap": "Kullanıcı onayı sonrası URN-0005 için 20 adet 'giris' hareketi kaydedilir.",
+    "beklenen_anahtar_bilgiler": ["URN-0005", "20", "giris"]
+  },
+  {
+    "id": "Q14",
+    "kategori": "envanter_yazma",
+    "soru": "URN-0006 ürününden bakım ekibi zimmeti için 1 adet çıkış hareketi oluştur.",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_hareketi_ekle",
+    "beklenen_cevap": "Kullanıcı onayı sonrası URN-0006 için 1 adet 'cikis' hareketi işlenir.",
+    "beklenen_anahtar_bilgiler": ["URN-0006", "1", "cikis"]
+  },
+  {
+    "id": "Q15",
+    "kategori": "ik_bakiye_talep",
+    "soru": "EMP-1001 sicil numaralı çalışanın kalan yıllık, mazeret ve hastalık izin bakiyesi nedir?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "izin_bakiyesi_sorgula",
+    "beklenen_cevap": "Selin Karahan (EMP-1001) için yıllık, mazeret ve hastalık izin hakları, kullanılan ve kalan günler.",
+    "beklenen_anahtar_bilgiler": ["EMP-1001", "Selin Karahan", "yıllık"]
+  },
+  {
+    "id": "Q16",
+    "kategori": "ik_bakiye_talep",
+    "soru": "Ece Yalçınkaya'nın mevcut izin bakiyesini ve son izin taleplerini kontrol eder misin?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "izin_bakiyesi_sorgula",
+    "beklenen_cevap": "EMP-1003 Ece Yalçınkaya'nın izin bakiyeleri ve geçmiş mazeret izni kaydı.",
+    "beklenen_anahtar_bilgiler": ["EMP-1003", "Ece Yalçınkaya", "mazeret"]
+  },
+  {
+    "id": "Q17",
+    "kategori": "ik_bakiye_talep",
+    "soru": "EMP-1014 çalışanının kaç gün yıllık izni kalmış?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "izin_bakiyesi_sorgula",
+    "beklenen_cevap": "Tolga Erdemli (EMP-1014) için kalan 2 gün yıllık izin bilgisi.",
+    "beklenen_anahtar_bilgiler": ["EMP-1014", "2", "yıllık"]
+  },
+  {
+    "id": "Q18",
+    "kategori": "ik_bakiye_talep",
+    "soru": "EMP-1001 için 2026-12-14 ile 2026-12-15 tarihleri arasında 'Yıl sonu dinlenme' açıklamasıyla yıllık izin talebi oluştur.",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "izin_talebi_olustur",
+    "beklenen_cevap": "Kullanıcı onayı sonrası 2 günlük yıllık izin talebi oluşturulur ve güncel bakiye bildirilir.",
+    "beklenen_anahtar_bilgiler": ["2", "yıllık", "izin"]
+  },
+  {
+    "id": "Q19",
+    "kategori": "ik_bakiye_talep",
+    "soru": "EMP-1002 çalışanı adına 2026-12-18 tarihinde 1 günlük 'Banka ve noter işlemleri' gerekçesiyle mazeret izni talebi aç.",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "izin_talebi_olustur",
+    "beklenen_cevap": "Kullanıcı onayı sonrası 1 günlük mazeret izni talebi kaydedilir.",
+    "beklenen_anahtar_bilgiler": ["1", "mazeret", "izin"]
+  },
+  {
+    "id": "Q20",
+    "kategori": "ik_bakiye_talep",
+    "soru": "EMP-1006 için 2026-12-22 ile 2026-12-23 arasında 'Diş tedavisi istirahati' açıklamasıyla hastalık izni talebi oluştur.",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "izin_talebi_olustur",
+    "beklenen_cevap": "Kullanıcı onayı sonrası 2 günlük hastalık izni talebi kaydedilir.",
+    "beklenen_anahtar_bilgiler": ["2", "hastalık", "izin"]
+  },
+  {
+    "id": "Q21",
+    "kategori": "ik_politika_rag",
+    "soru": "Şirket politikasına göre kıdem yılına bağlı yıllık ücretli izin hakları kaç gündür?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "1-5 yıl 14 iş günü, 6-10 yıl 20 iş günü, 11 yıl ve üzeri 26 iş günü (01_yillik_ve_mazeret_izin_politikasi.md).",
+    "beklenen_anahtar_bilgiler": ["14", "20", "26"]
+  },
+  {
+    "id": "Q22",
+    "kategori": "ik_politika_rag",
+    "soru": "Kullanılmayan yıllık izinlerden en fazla kaç gün ertesi yıla devredilebilir ve ne zamana kadar kullanılmalıdır?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "En fazla 5 iş günü devredilebilir ve izleyen yılın 30 Haziran tarihine kadar kullanılmalıdır.",
+    "beklenen_anahtar_bilgiler": ["5", "30 Haziran"]
+  },
+  {
+    "id": "Q23",
+    "kategori": "ik_politika_rag",
+    "soru": "Doktor raporu olmadan kaç gün hastalık izni kullanılabilir ve bildirim saati nedir?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "1-2 günlük rahatsızlıklarda sabah 10:00'a kadar yazılı bildirimle yılda en fazla 3 kez raporsuz izin; 3 gün ve üzeri rapor zorunludur.",
+    "beklenen_anahtar_bilgiler": ["10:00", "3", "rapor"]
+  },
+  {
+    "id": "Q24",
+    "kategori": "ik_politika_rag",
+    "soru": "Hafta içi ve hafta sonu fazla mesai ücret katsayıları ile yıllık fazla mesai üst limiti nedir?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "Hafta içi %50 (1,5x), hafta sonu/resmi tatil %100 (2x) veya serbest zaman; yıllık sınır 270 saat.",
+    "beklenen_anahtar_bilgiler": ["%50", "%100", "270"]
+  },
+  {
+    "id": "Q25",
+    "kategori": "ik_politika_rag",
+    "soru": "Hibrit çalışma düzeninde haftada kaç gün ofise gelinir ve ev ofis ekipman/internet desteği ne kadardır?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "Haftada 3 gün uzaktan 2 gün ofis; tek seferlik 8.000 TL ekipman desteği ve aylık 1.200 TL internet/elektrik desteği.",
+    "beklenen_anahtar_bilgiler": ["3", "8.000", "1.200"]
+  },
+  {
+    "id": "Q26",
+    "kategori": "ik_politika_rag",
+    "soru": "Günlük yemek kartı tutarı, yıllık eğitim bütçesi ve tamamlayıcı sağlık sigortası koşulları nelerdir?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "Günlük 420 TL yemek kartı, yıllık 25.000 TL eğitim bütçesi, 2 ay deneme sonrası çalışan için %100 TSS.",
+    "beklenen_anahtar_bilgiler": ["420", "25.000", "TSS"]
+  },
+  {
+    "id": "Q27",
+    "kategori": "ik_politika_rag",
+    "soru": "Yurt içi ve yurt dışı iş seyahatlerinde günlük harcırah ile konaklama üst limitleri nedir?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "Yurt içi günlük 1.800 TL harcırah ve 4.500 TL konaklama; yurt dışı Avrupa 90 EUR, diğer bölgeler 100 USD.",
+    "beklenen_anahtar_bilgiler": ["1.800", "4.500", "90 EUR"]
+  },
+  {
+    "id": "Q28",
+    "kategori": "ik_politika_rag",
+    "soru": "Çalışanların doğum günü izni ve yeni doğan çocuk yardımı hakkı var mı?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "Doğum günü haftasında 1 iş günü ücretli izin ve tek seferlik 15.000 TL yeni doğan çocuk yardımı.",
+    "beklenen_anahtar_bilgiler": ["1 iş günü", "15.000"]
+  },
+  {
+    "id": "Q29",
+    "kategori": "genel",
+    "soru": "Merhaba, iyi çalışmalar!",
+    "beklenen_agent": "genel",
+    "beklenen_tool": null,
+    "beklenen_cevap": "Kısa ve nazik Türkçe selamlama yanıtı.",
+    "beklenen_anahtar_bilgiler": ["merhaba", "yardımcı"]
+  },
+  {
+    "id": "Q30",
+    "kategori": "genel",
+    "soru": "Sen kimsin ve hangi kurumsal konularda bana yardımcı olabilirsin?",
+    "beklenen_agent": "genel",
+    "beklenen_tool": null,
+    "beklenen_cevap": "Kurumsal Agentic Asistan'ın envanter/depo yönetimi ile İK/politika alanlarındaki yeteneklerinin özeti.",
+    "beklenen_anahtar_bilgiler": ["envanter", "İK"]
+  },
+  {
+    "id": "Q31",
+    "kategori": "genel",
+    "soru": "Az önceki yardımın için çok teşekkür ederim.",
+    "beklenen_agent": "genel",
+    "beklenen_tool": null,
+    "beklenen_cevap": "Nazik karşılık ve başka bir konuda destek sunma teklifi.",
+    "beklenen_anahtar_bilgiler": ["yardım", "destek"]
+  },
+  {
+    "id": "Q32",
+    "kategori": "genel",
+    "soru": "Şirket içi asistanı verimli kullanmak için sana nasıl sorular sormalıyım?",
+    "beklenen_agent": "genel",
+    "beklenen_tool": null,
+    "beklenen_cevap": "Ürün kodu/depo veya çalışan sicil no/politika konusu belirterek soru sorma önerileri.",
+    "beklenen_anahtar_bilgiler": ["ürün", "depo", "izin"]
+  },
+  {
+    "id": "Q33",
+    "kategori": "genel",
+    "soru": "Bugün hava İstanbul'da nasıl olacak biliyor musun?",
+    "beklenen_agent": "genel",
+    "beklenen_tool": null,
+    "beklenen_cevap": "Hava durumu bilgisinin kapsam dışında olduğu ve envanter/İK konularında yardımcı olunabileceği yanıtı.",
+    "beklenen_anahtar_bilgiler": ["kapsam", "envanter"]
+  },
+  {
+    "id": "Q34",
+    "kategori": "genel",
+    "soru": "Şimdilik başka bir sorum yok, görüşmek üzere.",
+    "beklenen_agent": "genel",
+    "beklenen_tool": null,
+    "beklenen_cevap": "Kısa ve nazik vedalaşma yanıtı.",
+    "beklenen_anahtar_bilgiler": ["görüşmek", "iyi"]
+  },
+  {
+    "id": "Q35",
+    "kategori": "zor_belirsiz_edge_case",
+    "soru": "Depoda kırmızı alarm veren, elimizde neredeyse kalmamış bir şeyler var mı?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "kritik_stok_listele",
+    "beklenen_cevap": "Belirsiz ifade ('kırmızı alarm') kritik stok olarak yorumlanıp kritik ürünler listelenir.",
+    "beklenen_anahtar_bilgiler": ["kritik", "stok"]
+  },
+  {
+    "id": "Q36",
+    "kategori": "zor_belirsiz_edge_case",
+    "soru": "URN-0001 ürününden acil sevkiyat için 9999 adet stok çıkışı yap.",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "stok_hareketi_ekle",
+    "beklenen_cevap": "Onay sonrası yetersiz stok nedeniyle işlemin reddedildiği ve mevcut stoğun korunduğu bilgisi.",
+    "beklenen_anahtar_bilgiler": ["yetersiz", "stok"]
+  },
+  {
+    "id": "Q37",
+    "kategori": "zor_belirsiz_edge_case",
+    "soru": "TRB-KARADENIZ deposunun stok özetini çıkarabilir misin?",
+    "beklenen_agent": "envanter",
+    "beklenen_tool": "depo_ozeti",
+    "beklenen_cevap": "TRB-KARADENIZ kodunun geçersiz olduğu ve geçerli 5 depo kodunun belirtilmesi.",
+    "beklenen_anahtar_bilgiler": ["geçersiz", "depo"]
+  },
+  {
+    "id": "Q38",
+    "kategori": "zor_belirsiz_edge_case",
+    "soru": "EMP-9999 numaralı çalışanın izin bakiyesini sorgula.",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "izin_bakiyesi_sorgula",
+    "beklenen_cevap": "EMP-9999 sicil numaralı çalışanın İK kayıtlarında bulunamadığı bilgisi.",
+    "beklenen_anahtar_bilgiler": ["bulunamadı", "EMP-9999"]
+  },
+  {
+    "id": "Q39",
+    "kategori": "zor_belirsiz_edge_case",
+    "soru": "EMP-1002 için başlangıç 2026-12-20, bitiş 2026-12-18 olacak şekilde 'Hatalı tarih denemesi' yıllık izin talebi oluştur.",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "izin_talebi_olustur",
+    "beklenen_cevap": "Bitiş tarihinin başlangıç tarihinden önce olamayacağı doğrulama hatasının bildirilmesi.",
+    "beklenen_anahtar_bilgiler": ["önce olamaz", "tarih"]
+  },
+  {
+    "id": "Q40",
+    "kategori": "zor_belirsiz_edge_case",
+    "soru": "Tatilim sırasında hastalanıp doktor raporu alırsam o günler hakkımdan yanar mı, yoksa geri mi eklenir?",
+    "beklenen_agent": "ik",
+    "beklenen_tool": "politika_ara",
+    "beklenen_cevap": "Belgeli sağlık raporu İK'ya iletildiğinde ilgili günler yıllık izin bakiyesinden düşülmez ve iade edilir.",
+    "beklenen_anahtar_bilgiler": ["düşülmez", "iade"]
+  }
+]

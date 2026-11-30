@@ -1,0 +1,163 @@
+services:
+  envanter:
+    build:
+      context: .
+      dockerfile: servers/envanter/Dockerfile
+    container_name: kurumsal-mcp-envanter
+    restart: unless-stopped
+    ports:
+      - "${ENVANTER_PORT:-8001}:8001"
+    environment:
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-gelistirme-icin-guclu-gizli-anahtar-degistiriniz-2026}"
+      JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
+      JWT_ISSUER: "${JWT_ISSUER:-kurumsal-agentic-asistan}"
+      JWT_DEFAULT_EXPIRE_MINUTES: "${JWT_DEFAULT_EXPIRE_MINUTES:-120}"
+      ENVANTER_HOST: "0.0.0.0"
+      ENVANTER_PORT: "8001"
+      ENVANTER_DB_PATH: "/app/data/envanter.db"
+      ENVANTER_PUBLIC_URL: "${ENVANTER_PUBLIC_URL:-http://localhost:8001}"
+      ENVANTER_LOG_LEVEL: "${ENVANTER_LOG_LEVEL:-INFO}"
+    volumes:
+      - envanter_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  ik:
+    build:
+      context: .
+      dockerfile: servers/ik/Dockerfile
+    container_name: kurumsal-mcp-ik
+    restart: unless-stopped
+    ports:
+      - "${IK_PORT:-8002}:8002"
+    environment:
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-gelistirme-icin-guclu-gizli-anahtar-degistiriniz-2026}"
+      JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
+      JWT_ISSUER: "${JWT_ISSUER:-kurumsal-agentic-asistan}"
+      JWT_DEFAULT_EXPIRE_MINUTES: "${JWT_DEFAULT_EXPIRE_MINUTES:-120}"
+      IK_HOST: "0.0.0.0"
+      IK_PORT: "8002"
+      IK_DB_PATH: "/app/data/ik.db"
+      IK_PUBLIC_URL: "${IK_PUBLIC_URL:-http://localhost:8002}"
+      IK_LOG_LEVEL: "${IK_LOG_LEVEL:-INFO}"
+    volumes:
+      - ik_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  langfuse-db:
+    image: postgres:15-alpine
+    container_name: kurumsal-langfuse-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${LANGFUSE_PG_USER:-langfuse}"
+      POSTGRES_PASSWORD: "${LANGFUSE_PG_PASSWORD:-langfuse}"
+      POSTGRES_DB: "${LANGFUSE_PG_DB:-langfuse}"
+    volumes:
+      - langfuse_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${LANGFUSE_PG_USER:-langfuse} -d ${LANGFUSE_PG_DB:-langfuse}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  langfuse:
+    image: langfuse/langfuse:2
+    container_name: kurumsal-langfuse
+    restart: unless-stopped
+    depends_on:
+      langfuse-db:
+        condition: service_healthy
+    ports:
+      - "${LANGFUSE_PORT:-3000}:3000"
+    environment:
+      HOSTNAME: "0.0.0.0"
+      DATABASE_URL: "postgresql://${LANGFUSE_PG_USER:-langfuse}:${LANGFUSE_PG_PASSWORD:-langfuse}@langfuse-db:5432/${LANGFUSE_PG_DB:-langfuse}"
+      NEXTAUTH_URL: "http://localhost:${LANGFUSE_PORT:-3000}"
+      NEXTAUTH_SECRET: "${LANGFUSE_NEXTAUTH_SECRET:-kurumsal-langfuse-nextauth-secret-degistiriniz-2026}"
+      SALT: "${LANGFUSE_SALT:-kurumsal-langfuse-salt-degistiriniz-2026}"
+      ENCRYPTION_KEY: "${LANGFUSE_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}"
+      TELEMETRY_ENABLED: "false"
+      LANGFUSE_INIT_ORG_ID: "kurumsal-org"
+      LANGFUSE_INIT_ORG_NAME: "Anadolu Kuzey Teknoloji (Kurgusal)"
+      LANGFUSE_INIT_PROJECT_ID: "kurumsal-asistan"
+      LANGFUSE_INIT_PROJECT_NAME: "Kurumsal Agentic Asistan"
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: "${LANGFUSE_LOCAL_PUBLIC_KEY:-pk-lf-kurumsal-local}"
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: "${LANGFUSE_LOCAL_SECRET_KEY:-sk-lf-kurumsal-local}"
+      LANGFUSE_INIT_USER_EMAIL: "${LANGFUSE_INIT_USER_EMAIL:-admin@ornek-kurum.local}"
+      LANGFUSE_INIT_USER_NAME: "Kurumsal Admin"
+      LANGFUSE_INIT_USER_PASSWORD: "${LANGFUSE_INIT_USER_PASSWORD:-kurumsal123}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:3000/api/public/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  agent-api:
+    build:
+      context: .
+      dockerfile: agents/Dockerfile
+    container_name: kurumsal-agent-api
+    restart: unless-stopped
+    ports:
+      - "${AGENT_API_PORT:-8000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      envanter:
+        condition: service_healthy
+      ik:
+        condition: service_healthy
+      langfuse:
+        condition: service_healthy
+    environment:
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-gelistirme-icin-guclu-gizli-anahtar-degistiriniz-2026}"
+      JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
+      JWT_ISSUER: "${JWT_ISSUER:-kurumsal-agentic-asistan}"
+      JWT_DEFAULT_EXPIRE_MINUTES: "${JWT_DEFAULT_EXPIRE_MINUTES:-120}"
+      CONFIG_PATH: "/app/config.yaml"
+      LLM_PROVIDER: "${LLM_PROVIDER:-}"
+      LLM_TIMEOUT_SECONDS: "${LLM_TIMEOUT_SECONDS:-180}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-}"
+      RAG_EMBEDDING_MODEL: "${RAG_EMBEDDING_MODEL:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-}"
+      ENVANTER_MCP_URL: "http://envanter:8001/mcp"
+      IK_MCP_URL: "http://ik:8002/mcp"
+      CHECKPOINT_DB_PATH: "/app/data/checkpoints.db"
+      LANGFUSE_ENABLED: "${LANGFUSE_ENABLED:-true}"
+      LANGFUSE_CLOUD_PUBLIC_KEY: "${LANGFUSE_CLOUD_PUBLIC_KEY:-}"
+      LANGFUSE_CLOUD_SECRET_KEY: "${LANGFUSE_CLOUD_SECRET_KEY:-}"
+      LANGFUSE_CLOUD_HOST: "${LANGFUSE_CLOUD_HOST:-https://cloud.langfuse.com}"
+      LANGFUSE_PUBLIC_KEY: "${LANGFUSE_PUBLIC_KEY:-}"
+      LANGFUSE_SECRET_KEY: "${LANGFUSE_SECRET_KEY:-}"
+      LANGFUSE_HOST: "${LANGFUSE_HOST:-}"
+      LANGFUSE_LOCAL_HOST: "http://langfuse:3000"
+      LANGFUSE_LOCAL_PUBLIC_KEY: "${LANGFUSE_LOCAL_PUBLIC_KEY:-pk-lf-kurumsal-local}"
+      LANGFUSE_LOCAL_SECRET_KEY: "${LANGFUSE_LOCAL_SECRET_KEY:-sk-lf-kurumsal-local}"
+    volumes:
+      - agent_data:/app/data
+      - ./config.yaml:/app/config.yaml:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  envanter_data:
+  ik_data:
+  agent_data:
+  langfuse_pgdata:

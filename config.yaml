@@ -1,0 +1,30 @@
+# Kurumsal Agentic Asistan — Faz 2 Yapılandırması
+# LLM sağlayıcısını "ollama" veya "gemini" olarak değiştirebilirsiniz.
+# Ortam değişkenleri (.env / docker-compose.yml) buradaki değerleri gerektiğinde geçersiz kılabilir.
+
+llm:
+  provider: ollama # Seçenekler: "ollama" | "gemini"
+  temperature: 0.1
+  timeout_seconds: 180.0
+  ollama:
+    model: llama3.2:latest
+    base_url: http://host.docker.internal:11434
+  gemini:
+    model: gemini-2.5-flash
+
+rag:
+  docs_dir: docs
+  index_dir: data/faiss_index
+  embedding_model: nomic-embed-text
+  ollama_base_url: http://host.docker.internal:11434
+  chunk_size: 600
+  chunk_overlap: 100
+  top_k: 4
+
+mcp:
+  envanter_url: http://envanter:8001/mcp
+  ik_url: http://ik:8002/mcp
+
+graph:
+  max_tool_retries: 2
+  checkpoint_db_path: data/checkpoints.db

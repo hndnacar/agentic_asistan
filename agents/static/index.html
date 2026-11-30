@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurumsal Agentic Asistan</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="role-picker" title="MCP sunucularına gönderilecek JWT rolünü seçin">
+          <label for="rol-select" class="role-label">Rol</label>
+          <select id="rol-select" class="role-select" aria-label="Kullanıcı Rolü">
+            <option value="standart">standart (Salt Okuma)</option>
+            <option value="yetkili">yetkili (Okuma + Yazma)</option>
+          </select>
+        </div>
+        <div class="brand">
+          <span class="brand-dot" id="health-dot" title="Servis durumu kontrol ediliyor"></span>
+          <div>
+            <h1 class="brand-title">Kurumsal Agentic Asistan</h1>
+            <p class="brand-sub" id="model-info">Bağlanıyor...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="session-badge" id="session-badge" title="Aktif oturum kimliği (session_id)">Oturum: -</span>
+        <button type="button" id="yeni-sohbet-btn" class="btn-secondary">Yeni sohbet</button>
+      </div>
+    </header>
+
+    <main id="chat-messages" class="chat-messages" aria-live="polite">
+      <section class="welcome-card" id="welcome-card">
+        <h2>Hoş geldiniz</h2>
+        <p>
+          Envanter stok sorgulama, kritik stok takibi, İK izin bakiyesi, kurumsal politikalar
+          ve (<strong>yetkili</strong> rolü + onay ile) stok hareketi / izin talebi işlemleri için
+          mesaj yazabilirsiniz.
+        </p>
+        <div class="quick-prompts">
+          <button type="button" class="prompt-chip" data-prompt="URN-0001 kodlu ürünün stok durumunu söyler misin?">
+            URN-0001 stok sorgula
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Tüm depoların genel stok özetini ver.">
+            Depo özeti
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="EMP-1001 sicil numaralı çalışanın izin bakiyesi nedir?">
+            EMP-1001 izin bakiyesi
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Şirket politikasına göre yıllık izin ve fazla mesai hakları nelerdir?">
+            İK politikası sor
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="URN-0001 için 5 adet mal kabul stok girişi ekle.">
+            Stok girişi (Onaylı)
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="composer-bar">
+      <form id="chat-form" class="composer-form">
+        <textarea
+          id="mesaj-input"
+          class="composer-input"
+          rows="1"
+          placeholder="Mesajınızı yazın... (Göndermek için Enter, yeni satır için Shift+Enter)"
+          autocomplete="off"
+        ></textarea>
+        <button type="submit" id="gonder-btn" class="btn-primary">Gönder</button>
+      </form>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

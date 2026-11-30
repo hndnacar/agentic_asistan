@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kurumsal-agentic-asistan"
+version = "0.3.0"
+description = "Kurumsal Agentic Asistan — MCP Sunucuları, LangGraph Agent/RAG, Langfuse Gözlemlenebilirlik ve Eval"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=1.26.0,<2.0.0",
+    "PyJWT>=2.10.1,<3.0.0",
+    "pydantic>=2.12.0,<3.0.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+    "starlette>=0.48.0",
+    "uvicorn>=0.31.1",
+]
+
+[project.optional-dependencies]
+agents = [
+    "fastapi>=0.115.0",
+    "faiss-cpu>=1.9.0",
+    "httpx>=0.27.1,<1.0.0",
+    "langchain>=1.0.0",
+    "langchain-community>=0.3.0",
+    "langchain-core>=1.0.0,<2.0.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-mcp-adapters>=0.1.0",
+    "langchain-ollama>=0.3.0",
+    "langgraph>=1.0.0",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "langfuse>=2.57.0,<3.0.0",
+    "aiosqlite>=0.20.0",
+    "PyYAML>=6.0.1",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "httpx>=0.27.1,<1.0.0",
+    "ruff>=0.8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["servers*", "agents*", "eval*"]
+
+[tool.setuptools.package-data]
+agents = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning:websockets.*",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100

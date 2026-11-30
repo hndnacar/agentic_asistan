@@ -1,0 +1,48 @@
+name: CI — Lint, Test & Docker Build
+
+on:
+  push:
+    branches: ["main", "master", "develop"]
+  pull_request:
+    branches: ["main", "master", "develop"]
+
+jobs:
+  lint-and-test:
+    name: Ruff Lint ve Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Bağımlılıkları yükle
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[agents,dev]"
+
+      - name: Ruff lint kontrolü
+        run: ruff check servers agents eval tests
+
+      - name: Pytest birim ve entegrasyon testleri
+        env:
+          LANGFUSE_ENABLED: "false"
+        run: pytest -v
+
+  docker-build:
+    name: Docker Compose Build Doğrulaması
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: docker-compose.yml sözdizimi doğrulaması
+        run: docker compose config --quiet
+
+      - name: Envanter, İK ve Agent API imajlarını derle
+        run: docker compose build envanter ik agent-api
